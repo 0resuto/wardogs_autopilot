@@ -14,6 +14,7 @@ import tempfile
 import time
 import unittest
 from typing import Any, cast
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.join(ROOT, "src") not in sys.path:
@@ -529,6 +530,25 @@ class TestBenchWindow(unittest.TestCase):
         self.assertIn("1 run(s) done", self.window.status_lbl.text())
         self.assertTrue(self.window.run_btn.isEnabled())
         self.assertFalse(self.window.stop_btn.isEnabled())
+
+    def test_finished_worker_is_joined_before_it_is_dropped(self) -> None:
+        created: list[BenchWorker] = []
+        original = self.window.make_worker
+
+        def capture(plan: BenchPlan) -> BenchWorker:
+            worker = original(plan)
+            created.append(worker)
+            return worker
+
+        self.window.scenario_boxes["turns"].setChecked(False)
+        self.window.scenario_boxes["void"].setChecked(False)
+        with patch.object(self.window, "make_worker", side_effect=capture):
+            self.window.start_run()
+
+        self.assertTrue(_wait_until(lambda: self.window.worker is None))
+        self.assertEqual(len(created), 1)
+        self.assertTrue(created[0].isFinished())
+        self.assertFalse(created[0].isRunning())
 
     def test_stop_run_asks_the_worker_to_quit(self) -> None:
         global _SLOW_STARTED

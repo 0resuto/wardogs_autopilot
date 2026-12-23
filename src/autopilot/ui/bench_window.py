@@ -138,6 +138,11 @@ class BenchWindow(BenchUiMixin, QWidget):
             ck.setEnabled(ok)
             ck.setChecked(ok)
             ck.setToolTip(param_hint(engine) if ok else "not available for this map")
+        probe = self._probe
+        if probe is not None:
+            # `done` is emitted at the end of `run()`, before the native thread
+            # has fully exited: join it before dropping the QThread wrapper.
+            probe.wait(_CLOSE_WAIT_MS)
         self._probe = None
         if error:
             self._say("engine probe failed: %s" % error, YELLOW)
@@ -301,8 +306,12 @@ class BenchWindow(BenchUiMixin, QWidget):
         self._update_buttons()
 
     def _on_finished(self) -> None:
-        if self.worker is not None:
-            self.records = dict(self.worker.records)
+        worker = self.worker
+        if worker is not None:
+            self.records = dict(worker.records)
+            # `runs_finished` is emitted at the end of `run()`, before the native
+            # thread has fully exited: join it before dropping the QThread wrapper.
+            worker.wait(_CLOSE_WAIT_MS)
         self.worker = None
         self._update_buttons()
         self._say(
