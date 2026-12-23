@@ -1,5 +1,6 @@
 # WARDOGS Autopilot
 
+[![CI](https://github.com/0resuto/wardogs_autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/0resuto/wardogs_autopilot/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
 ![OpenCV](https://img.shields.io/badge/OpenCV-SIFT-5C3EE8.svg)
 ![Arduino](https://img.shields.io/badge/Arduino-ATmega32U4-00979D.svg)
