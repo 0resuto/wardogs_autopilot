@@ -79,7 +79,7 @@ _FLOAT_COLUMNS = frozenset(
     }
 )
 
-#: How long closeEvent waits for the in-flight case before refusing to close.
+#: How long the close handler and worker joins wait for an in-flight thread.
 _CLOSE_WAIT_MS = 15000
 
 
@@ -442,7 +442,10 @@ class BenchWindow(BenchUiMixin, QWidget):
     def closeEvent(self, event: Any) -> None:  # noqa: N802 - Qt naming
         """Never destroy a QThread that is still inside `run_case`."""
         if self._probe is not None:
-            self._probe.wait(_CLOSE_WAIT_MS)
+            if not self._probe.wait(_CLOSE_WAIT_MS):
+                self._say("engine probe is still running - try again", YELLOW)
+                event.ignore()
+                return
             self._probe = None
         worker = self.worker
         if worker is not None:

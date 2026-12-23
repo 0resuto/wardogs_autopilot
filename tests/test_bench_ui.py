@@ -24,6 +24,7 @@ import numpy as np  # noqa: E402
 from PySide6.QtCore import QEventLoop, Qt, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
+import autopilot.ui.bench_window as bench_window_mod  # noqa: E402
 from autopilot.bench import (  # noqa: E402
     ENGINES,
     BenchSkip,
@@ -533,22 +534,46 @@ class TestBenchWindow(unittest.TestCase):
 
     def test_finished_worker_is_joined_before_it_is_dropped(self) -> None:
         created: list[BenchWorker] = []
+        joined_while_current: list[bool] = []
         original = self.window.make_worker
+        original_wait = BenchWorker.wait
 
         def capture(plan: BenchPlan) -> BenchWorker:
             worker = original(plan)
             created.append(worker)
             return worker
 
+        def spy_wait(worker: BenchWorker, *args: Any, **kwargs: Any) -> bool:
+            joined_while_current.append(self.window.worker is worker)
+            return original_wait(worker, *args, **kwargs)
+
         self.window.scenario_boxes["turns"].setChecked(False)
         self.window.scenario_boxes["void"].setChecked(False)
-        with patch.object(self.window, "make_worker", side_effect=capture):
+        with (
+            patch.object(self.window, "make_worker", side_effect=capture),
+            patch.object(BenchWorker, "wait", spy_wait),
+        ):
             self.window.start_run()
+            self.assertTrue(_wait_until(lambda: self.window.worker is None))
 
-        self.assertTrue(_wait_until(lambda: self.window.worker is None))
         self.assertEqual(len(created), 1)
+        self.assertEqual(joined_while_current, [True])
         self.assertTrue(created[0].isFinished())
         self.assertFalse(created[0].isRunning())
+
+    def test_close_refuses_while_the_probe_is_still_running(self) -> None:
+        def slow_probe(_name: str) -> list[str]:
+            time.sleep(0.4)
+            return ["hybrid"]
+
+        window = self._window(probe=slow_probe)
+        with patch.object(bench_window_mod, "_CLOSE_WAIT_MS", 0.05):
+            closed = window.close()
+        self.assertFalse(closed)
+        self.assertIsNotNone(window._probe)
+        self.assertIn("probe is still running", window.status_lbl.text())
+        self.assertTrue(_wait_until(lambda: window._probe is None))
+        self.assertTrue(window.close())
 
     def test_stop_run_asks_the_worker_to_quit(self) -> None:
         global _SLOW_STARTED
