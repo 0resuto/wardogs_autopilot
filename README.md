@@ -239,6 +239,8 @@ uv run ruff check .    # lint
 uv run mypy            # types
 ```
 
+Tests that need downloaded map assets are skipped until you run `uv run python tools/download_map.py <map>` (e.g. `zestafona`).
+
 ---
 
 ## License

@@ -57,6 +57,12 @@ class TestLocalization(unittest.TestCase):
 
     def test_synthetic_minimap_localization(self):
         """Synthetic minimap crop from global map must localize with high inliers."""
+        maps_dir = os.path.join(ROOT, "data", "maps")
+        artifacts = ("zestafona_mu.npy", "zestafona_feat.npz")
+        if not all(os.path.exists(os.path.join(maps_dir, f)) for f in artifacts):
+            self.skipTest(
+                "zestafona map artifacts are not downloaded (run tools/download_map.py zestafona)"
+            )
         mu = locator.load_global_map()
         cy, cx = 6752, 5472
 

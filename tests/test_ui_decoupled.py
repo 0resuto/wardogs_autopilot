@@ -4,9 +4,11 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
+from autopilot.ui import debug_collage
 from autopilot.ui.debug_collage import build_debug_collage, save_debug_snapshot
 from autopilot.ui.map_renderer import (
     calc_fit_viewport,
@@ -84,7 +86,32 @@ class TestMapRenderer(unittest.TestCase):
         self.assertGreater(cropped.shape[1], 0)
 
 
+def _synthetic_map(size: int = 256) -> np.ndarray:
+    """Small synthetic grayscale global map (a 512px full map at mini-scale 2.0)."""
+    ys, xs = np.indices((size, size))
+    img = ((ys * 3 + xs * 5) % 200 + 20).astype(np.uint8)
+    img[size // 4 : size // 2, size // 4 : size // 2] = 220
+    img[3 * size // 4 :, 3 * size // 4 :] = 40
+    return img
+
+
 class TestDebugCollage(unittest.TestCase):
+    @staticmethod
+    def _pose_snapshot_inputs():
+        mm = np.full((120, 160), 100, dtype=np.uint8)
+        bgr = np.full((120, 160, 3), 100, dtype=np.uint8)
+        mask = np.zeros((120, 160), dtype=bool)
+        pose = {
+            "map_x": 256.0,
+            "map_y": 256.0,
+            "th": 45.0,
+            "s": 1.0,
+            "inl": 15,
+            "n_match": 30,
+        }
+        diag = {"mode": "index", "kp_pts": [(20, 20)], "inlier_pts": [(20, 20)]}
+        return mm, bgr, mask, pose, diag
+
     def test_build_debug_collage(self):
         mm = np.full((100, 100), 120, dtype=np.uint8)
         diag = {"mode": "test", "reject": None, "detail": "ok"}
@@ -117,22 +144,19 @@ class TestDebugCollage(unittest.TestCase):
 
     def test_save_debug_snapshot_with_pose(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
-            mm = np.full((120, 160), 100, dtype=np.uint8)
-            bgr = np.full((120, 160, 3), 100, dtype=np.uint8)
-            mask = np.zeros((120, 160), dtype=bool)
-            pose = {
-                "map_x": 10000.0,
-                "map_y": 12000.0,
-                "th": 45.0,
-                "s": 1.0,
-                "inl": 15,
-                "n_match": 30,
-            }
-            diag = {"mode": "index", "kp_pts": [(20, 20)], "inlier_pts": [(20, 20)]}
-            sheet, snap_dir, parts = save_debug_snapshot(
-                tmp_dir, mm, bgr, mask, pose, diag, map_name="zestafona"
-            )
+            mm, bgr, mask, pose, diag = self._pose_snapshot_inputs()
+            with (
+                patch.object(
+                    debug_collage.locator, "load_global_map", return_value=_synthetic_map()
+                ),
+                patch.object(debug_collage.locator, "_mini_scale", return_value=2.0),
+                patch.object(debug_collage.locator, "full_map_size", return_value=(512, 512)),
+            ):
+                sheet, snap_dir, parts = save_debug_snapshot(
+                    tmp_dir, mm, bgr, mask, pose, diag, map_name="zestafona"
+                )
             self.assertTrue(os.path.isdir(snap_dir))
+            self.assertEqual(sheet.shape[2], 3)
             self.assertIn("1_raw_capture.png", parts)
             self.assertIn("2_mask_overlay.png", parts)
             self.assertIn("3_sift_features.png", parts)
@@ -140,6 +164,32 @@ class TestDebugCollage(unittest.TestCase):
             self.assertIn("state_log.txt", parts)
             self.assertIn("state.json", parts)
             self.assertTrue(os.path.exists(os.path.join(snap_dir, "4_map_crop.png")))
+
+    def test_save_debug_snapshot_with_pose_without_map_assets(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            mm, bgr, mask, pose, diag = self._pose_snapshot_inputs()
+            with (
+                patch.object(
+                    debug_collage.locator,
+                    "load_global_map",
+                    side_effect=OSError("source map not readable"),
+                ),
+                self.assertLogs("debug_collage", level="WARNING") as logs,
+            ):
+                sheet, snap_dir, parts = save_debug_snapshot(
+                    tmp_dir, mm, bgr, mask, pose, diag, map_name="zestafona"
+                )
+            self.assertEqual(sheet.shape[2], 3)
+            self.assertTrue(os.path.isdir(snap_dir))
+            self.assertIn("1_raw_capture.png", parts)
+            self.assertIn("collage.png", parts)
+            self.assertIn("state.json", parts)
+            self.assertNotIn("4_map_crop.png", parts)
+            self.assertFalse(os.path.exists(os.path.join(snap_dir, "4_map_crop.png")))
+            self.assertTrue(os.path.exists(os.path.join(snap_dir, "1_raw_capture.png")))
+            self.assertTrue(os.path.exists(os.path.join(snap_dir, "collage.png")))
+            self.assertTrue(os.path.exists(os.path.join(snap_dir, "state.json")))
+            self.assertTrue(any("map panels" in line for line in logs.output))
 
 
 if __name__ == "__main__":
