@@ -78,6 +78,6 @@ def write(tp=None, val=None, tb=None) -> None:
 def log(tag: str, exc: BaseException | None = None) -> None:
     """Short record from code: tag + exception type/text (if any)."""
     if exc is None:
-        write(tag)
+        write(None, tag)
     else:
         write(type(exc), exc, exc.__traceback__)

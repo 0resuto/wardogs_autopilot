@@ -128,13 +128,15 @@ class TestCrashlog(unittest.TestCase):
         # Exception type + value, empty record, and plain message variants.
         crashlog.write(ValueError, ValueError("bad input"))
         crashlog.write()
+        crashlog.log("plain tag")
         crashlog.write(None, "plain message")
         text = "".join(call.args[0] for call in handle.write.call_args_list)
         self.assertTrue(text.startswith("\n--- "))
         self.assertIn("Error: bad input", text)
         self.assertIn("(no message)", text)
+        self.assertIn("error: plain tag", text)
         self.assertTrue(text.endswith("error: plain message\n"))
-        self.assertEqual(handle.flush.call_count, 3)
+        self.assertEqual(handle.flush.call_count, 4)
 
         # log(tag, exc) and write(type, exc, tb) print full tracebacks.
         handle.reset_mock()
