@@ -243,4 +243,4 @@ uv run mypy            # types
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Bundled fonts (Exo 2, Red Hat Mono, Barlow) are licensed under the SIL Open Font License 1.1 — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
