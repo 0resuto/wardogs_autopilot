@@ -67,61 +67,67 @@ def build_debug_collage(
     _cap(p_mm_sys, "minimap: PROCESSED (as SIFT sees it)")
 
     if pose is not None:
-        mu = locator.load_global_map()
-        ms = locator._mini_scale()
-        cx, cy = pose["map_x"] / ms, pose["map_y"] / ms
-        s, th = pose["s"], pose["th"]
-        rw = int(round(max(mm.shape[1], mm.shape[0]) / 2.0 * s)) + 20
-        win, _ = locator.crop_win(mu, cy, cx, rw, rw)
-        p_map_raw = gray2bgr(win)
-        _cap(
-            p_map_raw,
-            f"map: RAW gray crop  ({pose['map_x']:.0f}, {pose['map_y']:.0f})",
-        )
-        p_map_sys = gray2bgr(locator.norm8(win))
-        th_r = np.radians(th)
-        a, b = s * np.cos(th_r), s * np.sin(th_r)
-        ccx, ccy = p_map_sys.shape[1] / 2.0, p_map_sys.shape[0] / 2.0
-        box = np.array(
-            [
-                (
-                    ccx + a * (-mm.shape[1] / 2) - b * (-mm.shape[0] / 2),
-                    ccy + b * (-mm.shape[1] / 2) + a * (-mm.shape[0] / 2),
-                ),
-                (
-                    ccx + a * (mm.shape[1] / 2) - b * (-mm.shape[0] / 2),
-                    ccy + b * (mm.shape[1] / 2) + a * (-mm.shape[0] / 2),
-                ),
-                (
-                    ccx + a * (mm.shape[1] / 2) - b * (mm.shape[0] / 2),
-                    ccy + b * (mm.shape[1] / 2) + a * (mm.shape[0] / 2),
-                ),
-                (
-                    ccx + a * (-mm.shape[1] / 2) - b * (mm.shape[0] / 2),
-                    ccy + b * (-mm.shape[1] / 2) + a * (mm.shape[0] / 2),
-                ),
-            ],
-            np.float32,
-        ).reshape(-1, 1, 2)
-        cv2.polylines(p_map_sys, [box.astype(np.int32)], True, (0, 255, 0), 2)
-        cv2.circle(p_map_sys, (int(ccx), int(ccy)), 5, (0, 0, 255), -1)
-        _cap(p_map_sys, "map: PROCESSED crop + mm box")
         try:
-            gray_map = cv2.cvtColor(mu, cv2.COLOR_GRAY2BGR)
-            y0 = max(0, int(round(cy - rw)))
-            x0 = max(0, int(round(cx - rw)))
-            r = int(round(2 * rw))
-            r = min(r, gray_map.shape[0] - y0, gray_map.shape[1] - x0)
-            p_map_gray = gray_map[y0 : y0 + r, x0 : x0 + r].copy()
-            cv2.circle(p_map_gray, (r // 2, r // 2), 5, (0, 0, 255), -1)
+            mu = locator.load_global_map()
+            ms = locator._mini_scale()
+            cx, cy = pose["map_x"] / ms, pose["map_y"] / ms
+            s, th = pose["s"], pose["th"]
+            rw = int(round(max(mm.shape[1], mm.shape[0]) / 2.0 * s)) + 20
+            win, _ = locator.crop_win(mu, cy, cx, rw, rw)
+            p_map_raw = gray2bgr(win)
             _cap(
-                p_map_gray,
+                p_map_raw,
                 f"map: RAW gray crop  ({pose['map_x']:.0f}, {pose['map_y']:.0f})",
-                (0, 255, 255),
             )
+            p_map_sys = gray2bgr(locator.norm8(win))
+            th_r = np.radians(th)
+            a, b = s * np.cos(th_r), s * np.sin(th_r)
+            ccx, ccy = p_map_sys.shape[1] / 2.0, p_map_sys.shape[0] / 2.0
+            box = np.array(
+                [
+                    (
+                        ccx + a * (-mm.shape[1] / 2) - b * (-mm.shape[0] / 2),
+                        ccy + b * (-mm.shape[1] / 2) + a * (-mm.shape[0] / 2),
+                    ),
+                    (
+                        ccx + a * (mm.shape[1] / 2) - b * (-mm.shape[0] / 2),
+                        ccy + b * (mm.shape[1] / 2) + a * (-mm.shape[0] / 2),
+                    ),
+                    (
+                        ccx + a * (mm.shape[1] / 2) - b * (mm.shape[0] / 2),
+                        ccy + b * (mm.shape[1] / 2) + a * (mm.shape[0] / 2),
+                    ),
+                    (
+                        ccx + a * (-mm.shape[1] / 2) - b * (mm.shape[0] / 2),
+                        ccy + b * (-mm.shape[1] / 2) + a * (mm.shape[0] / 2),
+                    ),
+                ],
+                np.float32,
+            ).reshape(-1, 1, 2)
+            cv2.polylines(p_map_sys, [box.astype(np.int32)], True, (0, 255, 0), 2)
+            cv2.circle(p_map_sys, (int(ccx), int(ccy)), 5, (0, 0, 255), -1)
+            _cap(p_map_sys, "map: PROCESSED crop + mm box")
+            try:
+                gray_map = cv2.cvtColor(mu, cv2.COLOR_GRAY2BGR)
+                y0 = max(0, int(round(cy - rw)))
+                x0 = max(0, int(round(cx - rw)))
+                r = int(round(2 * rw))
+                r = min(r, gray_map.shape[0] - y0, gray_map.shape[1] - x0)
+                p_map_gray = gray_map[y0 : y0 + r, x0 : x0 + r].copy()
+                cv2.circle(p_map_gray, (r // 2, r // 2), 5, (0, 0, 255), -1)
+                _cap(
+                    p_map_gray,
+                    f"map: RAW gray crop  ({pose['map_x']:.0f}, {pose['map_y']:.0f})",
+                    (0, 255, 255),
+                )
+            except Exception as exc:
+                p_map_gray = p_map_raw.copy()
+                _cap(p_map_gray, f"map gray unavailable: {exc}", (0, 0, 255))
         except Exception as exc:
-            p_map_gray = p_map_raw.copy()
-            _cap(p_map_gray, f"map gray unavailable: {exc}", (0, 0, 255))
+            logger.warning("Failed to build map panels for debug collage: %s", exc)
+            blank = np.full((max(60, mm.shape[0]), max(60, mm.shape[1]), 3), 30, np.uint8)
+            _cap(blank, "map: unavailable - download map assets", (0, 0, 255))
+            p_map_gray = p_map_raw = p_map_sys = blank
     else:
         blank = np.full((max(60, mm.shape[0]), max(60, mm.shape[1]), 3), 30, np.uint8)
         _cap(blank, "map: no pose — cannot show the area", (0, 0, 255))
