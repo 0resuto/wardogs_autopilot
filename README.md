@@ -1,7 +1,7 @@
 # WARDOGS Autopilot
 
 [![CI](https://github.com/0resuto/wardogs_autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/0resuto/wardogs_autopilot/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.13+-blue.svg)
 ![OpenCV](https://img.shields.io/badge/OpenCV-SIFT-5C3EE8.svg)
 ![Arduino](https://img.shields.io/badge/Arduino-ATmega32U4-00979D.svg)
 ![Pydantic](https://img.shields.io/badge/Pydantic-2.0+-E92063.svg)
@@ -92,7 +92,7 @@ flowchart LR
 
 ## Requirements
 
-- Windows, Python 3.11+ (3.13 pinned in `.python-version`), [uv](https://docs.astral.sh/uv/)
+- Windows, Python 3.13+ (`.python-version` pins 3.13), [uv](https://docs.astral.sh/uv/)
 - Arduino Micro / Pro Micro (ATmega32U4) on the default port `COM6`
   (the studio still localizes and previews without it)
 
