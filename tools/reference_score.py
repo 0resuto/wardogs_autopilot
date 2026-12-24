@@ -23,13 +23,16 @@ import math
 import os
 import statistics
 import sys
+from typing import Any
 
 
-def load_jsonl(path: str) -> tuple[dict | None, list[dict], list[dict]]:
+def load_jsonl(
+    path: str,
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]]]:
     """(header, rows, events) of a nav_dbg/manual_dbg JSONL file."""
-    header: dict | None = None
-    rows: list[dict] = []
-    events: list[dict] = []
+    header: dict[str, Any] | None = None
+    rows: list[dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
@@ -83,7 +86,7 @@ def route_length_px(route: list[tuple[float, float]]) -> float:
 
 
 def progress_series(
-    rows: list[dict], route: list[tuple[float, float]]
+    rows: list[dict[str, Any]], route: list[tuple[float, float]]
 ) -> tuple[list[float], list[float], list[float]]:
     """(times, arcs, |lateral|) for rows with a good measured position."""
     times: list[float] = []
