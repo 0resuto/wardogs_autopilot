@@ -5,6 +5,7 @@ from __future__ import annotations
 import queue
 import threading
 import time
+from typing import Any
 
 import cv2
 import numpy as np
@@ -28,7 +29,7 @@ class _CaptureProducer(threading.Thread):
 
     def __init__(
         self,
-        cfg: CaptureConfig | AppConfig | dict,
+        cfg: CaptureConfig | AppConfig | dict[str, Any],
         mask,
         frame_source,
         stop,

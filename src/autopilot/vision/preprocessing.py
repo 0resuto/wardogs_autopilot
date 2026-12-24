@@ -74,7 +74,9 @@ def fill_norm(mm: np.ndarray, ui_mask: np.ndarray | None, per: tuple[float, floa
     if ui_mask is not None and ui_mask.size:
         m[ui_mask] = float(np.median(m[~ui_mask]))
     lo, hi = float(np.percentile(m, per[0])), float(np.percentile(m, per[1]))
-    return np.clip((m - lo) * 255.0 / max(hi - lo, 1.0), 0, 255).astype(np.uint8)
+    stretched = (m - lo) * 255.0 / max(hi - lo, 1.0)
+    out: np.ndarray = np.clip(stretched, 0, 255).astype(np.uint8)
+    return out
 
 
 def shadow_fill_norm(mm: np.ndarray, ui_mask: np.ndarray | None) -> np.ndarray:

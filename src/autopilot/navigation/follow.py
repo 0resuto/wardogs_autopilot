@@ -20,7 +20,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 from ..common.config import NavigatorConfig
 from ..common.log import get_logger
@@ -283,7 +283,7 @@ class FollowDriver(
 
     @property
     def idx(self) -> int:
-        return self.path.idx
+        return cast(int, self.path.idx)
 
     @idx.setter
     def idx(self, val: int) -> None:
@@ -292,7 +292,7 @@ class FollowDriver(
     # Backward-compatible property facades
     @property
     def _samples(self) -> list[tuple[float, float, float]]:
-        return self.path.samples
+        return cast(list[tuple[float, float, float]], self.path.samples)
 
     @_samples.setter
     def _samples(self, val: list[tuple[float, float, float]]) -> None:
@@ -300,27 +300,27 @@ class FollowDriver(
 
     @property
     def _mv(self) -> float:
-        return self.path.mv
+        return cast(float, self.path.mv)
 
     @property
     def _mh(self) -> float | None:
-        return self.path.mh
+        return cast(float | None, self.path.mh)
 
     @property
     def _mh_t(self) -> float:
-        return self.path.mh_t
+        return cast(float, self.path.mh_t)
 
     @property
     def _px_per_m(self) -> float:
-        return self.speed_ctrl._px_per_m
+        return cast(float, self.speed_ctrl._px_per_m)
 
     @property
     def _vmax_px(self) -> float:
-        return self.speed_ctrl._vmax_px
+        return cast(float, self.speed_ctrl._vmax_px)
 
     @property
     def _braking(self) -> bool:
-        return self.speed_ctrl.is_braking
+        return cast(bool, self.speed_ctrl.is_braking)
 
     def stop(self) -> None:
         """Signal thread to stop, release all held keys, and close the key driver."""
@@ -348,16 +348,16 @@ class FollowDriver(
                 pass
 
     def _px_per_m_now(self) -> float:
-        return self.speed_ctrl.px_per_m_now()
+        return cast(float, self.speed_ctrl.px_per_m_now())
 
     def _kmh(self, px_s: float) -> float:
-        return self.speed_ctrl.to_kmh(px_s)
+        return cast(float, self.speed_ctrl.to_kmh(px_s))
 
     def _m(self, d_px: float) -> float:
-        return self.speed_ctrl.to_meters(d_px)
+        return cast(float, self.speed_ctrl.to_meters(d_px))
 
     def _push_pose(self, ts: float, x: float, y: float) -> bool:
-        added = self.path.push_pose(ts, x, y)
+        added: bool = self.path.push_pose(ts, x, y)
         if added:
             ocr = self._speed_kmh if self._speed_fresh(ts) else None
             self.speed_ctrl.update_scale(self.path.mv, ocr_kmh=ocr)

@@ -385,7 +385,8 @@ class RoiTab(RoiCacheMixin, RoiDiagnosticsMixin, QWidget):
                 self.status_lbl.setStyleSheet(f"color: {RED};")
 
     def _pick_status_label(self) -> QLabel:
-        return self.status_lbl if self._pick_target == "minimap" else self.speed_status_lbl
+        label: QLabel = self.status_lbl if self._pick_target == "minimap" else self.speed_status_lbl
+        return label
 
     def pick_roi(self) -> None:
         """Capture screen asynchronously and launch interactive ROI selector."""

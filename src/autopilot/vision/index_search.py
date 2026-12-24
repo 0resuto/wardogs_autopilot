@@ -75,7 +75,8 @@ class IndexSearchMixin:
         m = mm.copy()
         if ui_mask is not None and ui_mask.size:
             m[ui_mask] = int(np.median(m[~ui_mask]))
-        return self.clahe.apply(m)
+        out: np.ndarray = self.clahe.apply(m)
+        return out
 
     def _detect(self, mmf: np.ndarray, max_kp: int) -> tuple[list[cv2.KeyPoint], np.ndarray | None]:
         """Keypoints/descriptors of one frame, capped by response.

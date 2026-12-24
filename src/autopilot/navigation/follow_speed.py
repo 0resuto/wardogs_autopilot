@@ -7,6 +7,8 @@ FollowDriver.
 
 from __future__ import annotations
 
+from typing import cast
+
 from ..common.config import NavigatorConfig
 from .follow_base import FollowDriverBase
 from .speed_profile import G
@@ -53,8 +55,11 @@ class FollowSpeedMixin(FollowDriverBase):
         lat_accel = (
             self.planner.lat_accel if self.planner is not None else self.nav_cfg.corner_lat_g * G
         )
-        return self.vehicle_model.yaw_rate_max_deg_s(
-            speed_kmh, lat_accel_mps2=lat_accel, include_gain=False
+        return cast(
+            float | None,
+            self.vehicle_model.yaw_rate_max_deg_s(
+                speed_kmh, lat_accel_mps2=lat_accel, include_gain=False
+            ),
         )
 
     def _route_target_kmh(self, mp: tuple[float, float]) -> float | None:
@@ -64,7 +69,9 @@ class FollowSpeedMixin(FollowDriverBase):
         px_per_m = self._px_per_m_now()
         if px_per_m <= 0:
             return None
-        return self.planner.target_speed_kmh(mp, self.pts, self.path.idx, px_per_m)
+        return cast(
+            float | None, self.planner.target_speed_kmh(mp, self.pts, self.path.idx, px_per_m)
+        )
 
     def _speed_target(self, road_turn: float, plan_kmh: float | None) -> float:
         """Speed target in px/s: the planner caps cruise when it is enabled.
@@ -75,11 +82,14 @@ class FollowSpeedMixin(FollowDriverBase):
         the planned limit (distance- and brake-aware) does the capping.
         """
         if plan_kmh is not None:
-            return min(
-                self.speed_ctrl.calc_target_speed(0.0),
-                self.speed_ctrl.from_kmh(plan_kmh),
+            return cast(
+                float,
+                min(
+                    self.speed_ctrl.calc_target_speed(0.0),
+                    self.speed_ctrl.from_kmh(plan_kmh),
+                ),
             )
-        return self.speed_ctrl.calc_target_speed(road_turn)
+        return cast(float, self.speed_ctrl.calc_target_speed(road_turn))
 
     def _rejoin_cap_debounced(
         self, xte_px: float, err: float, outside_outer: bool, now: float

@@ -90,7 +90,8 @@ class MapTab(MapTuningMixin, MapPresetsMixin, MapRouteEditMixin, QWidget):
 
     @property
     def route_pts(self) -> list[list[float]]:
-        return self.map_widget.scene.route_pts
+        pts: list[list[float]] = self.map_widget.scene.route_pts
+        return pts
 
     @route_pts.setter
     def route_pts(self, pts: list[list[float]]) -> None:

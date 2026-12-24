@@ -44,16 +44,16 @@ class FinalStopMixin:
         Physical stopping distance from the plan's braking budget, with the
         legacy constant as fallback when no planner is configured.
         """
-        mv = max(self.path.mv, 0.0)
+        mv: float = max(self.path.mv, 0.0)
         if self.planner is not None:
-            distance = self.speed_ctrl.brake_distance_px(mv, self.planner.brake_decel)
+            distance: float = self.speed_ctrl.brake_distance_px(mv, self.planner.brake_decel)
             if math.isfinite(distance):
                 return distance * 1.2 + 8.0
         return (mv**2 / (2.0 * self.brake_d) + 12.0) * 1.5
 
     def _stop_thr(self) -> float:
         """Full-stop speed threshold in px/s (km/h knob + configured noise floor)."""
-        pm = self.speed_ctrl.px_per_m_now()
+        pm: float = self.speed_ctrl.px_per_m_now()
         if pm > 0:
             return max(self.stop_speed_kmh * pm / 3.6, self.stop_min_px_s)
         return self.stop_min_px_s

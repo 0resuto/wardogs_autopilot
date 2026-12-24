@@ -156,7 +156,7 @@ class BenchTracker:
         self.realtime = bool(realtime)
         self.budget = budget
         self.min_inl = int(min_inl)
-        self._vote_buf: collections.deque[tuple[float, float]] = collections.deque(
+        self._vote_buf: collections.deque[tuple[float, float, float | None]] = collections.deque(
             maxlen=max(1, int(self.cfg.get("vote_frames", _DEFAULTS["vote_frames"])))
         )
         self._smoother = PoseSmoother(

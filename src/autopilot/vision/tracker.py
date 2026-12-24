@@ -33,7 +33,7 @@ from .pose_filter import PoseSmoother
 logger = get_logger("tracker")
 
 
-def _ang_diff(a, b):
+def _ang_diff(a: float, b: float) -> float:
     """Smallest angular difference in degrees between two headings/angles."""
     return abs((a - b + 540.0) % 360.0 - 180.0)
 
@@ -87,7 +87,14 @@ def _needs_vote(why: str | None, after_gap: bool, inl: int, inl_skip: int) -> bo
     return after_gap or inl < inl_skip
 
 
-def _vote_decide(buf, need, radius, pos, th=None, th_tol=0.0):
+def _vote_decide(
+    buf: collections.deque[tuple[float, float, float | None]],
+    need: int,
+    radius: float,
+    pos: tuple[float, float],
+    th: float | None = None,
+    th_tol: float = 0.0,
+) -> list[tuple[float, float, float | None]] | None:
     """Append pos/heading to the vote buffer; return the agreeing cluster.
 
     At least `need` buffered candidates must lie pairwise within `radius` and,
@@ -98,7 +105,7 @@ def _vote_decide(buf, need, radius, pos, th=None, th_tol=0.0):
     buf.append((float(pos[0]), float(pos[1]), None if th is None else float(th)))
     pts = list(buf)
 
-    def agrees(p, q) -> bool:
+    def agrees(p: tuple[float, float, float | None], q: tuple[float, float, float | None]) -> bool:
         if math.hypot(p[0] - q[0], p[1] - q[1]) > radius:
             return False
         if th_tol > 0.0 and p[2] is not None and q[2] is not None:
@@ -130,7 +137,7 @@ class LiveLocator(threading.Thread):
     draws this exact pose, with no extra filtering.
     """
 
-    def __init__(self, cfg: AppConfig | dict, mask, frame_source=None) -> None:
+    def __init__(self, cfg: AppConfig | dict[str, Any], mask, frame_source=None) -> None:
         super().__init__(daemon=True)
         if isinstance(cfg, AppConfig):
             self.app_cfg = cfg
@@ -166,7 +173,7 @@ class LiveLocator(threading.Thread):
         # them per frame, and a UI reader must never see a mismatched combo
         # (e.g. new frame + old mask — that was an IndexError in the collage)
         self._snap_lock = threading.Lock()
-        self._vote_buf: collections.deque[tuple[Any, ...]] = collections.deque(
+        self._vote_buf: collections.deque[tuple[float, float, float | None]] = collections.deque(
             maxlen=self._loc_vote_frames()
         )
         self._last_accepted: tuple[float, float] | None = None
@@ -324,7 +331,7 @@ class LiveLocator(threading.Thread):
             return self._prev_th
         return None
 
-    def _motion_flip(self, t0: float, th: float, item: dict) -> bool:
+    def _motion_flip(self, t0: float, th: float, item: dict[str, Any]) -> bool:
         """True when a candidate heading contradicts the direction of travel.
 
         The course is refreshed from the accepted positions; while the OCR
@@ -700,7 +707,9 @@ class LiveLocator(threading.Thread):
             crashlog.log("locator thread exited with an error", exc)
             self.error = str(exc)
 
-    def _maybe_save_fail(self, diag: dict, mm: np.ndarray, item: dict, collect: bool) -> None:
+    def _maybe_save_fail(
+        self, diag: dict[str, Any], mm: np.ndarray, item: dict[str, Any], collect: bool
+    ) -> None:
         """Throttled fail-frame dump for any FAIL_REASONS reject (incl. vote)."""
         if not collect or diag.get("reject") not in FAIL_REASONS:
             return
@@ -712,7 +721,7 @@ class LiveLocator(threading.Thread):
 
     def _save_fail_frame(
         self,
-        diag: dict,
+        diag: dict[str, Any],
         mm: np.ndarray,
         bgr: np.ndarray | None = None,
         mask: np.ndarray | None = None,

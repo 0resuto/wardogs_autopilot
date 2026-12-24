@@ -477,7 +477,8 @@ def windows_dark_mode() -> bool:
             winreg.HKEY_CURRENT_USER,
             r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
         ) as k:
-            return winreg.QueryValueEx(k, "AppsUseLightTheme")[0] == 0
+            light_enabled: int = winreg.QueryValueEx(k, "AppsUseLightTheme")[0]
+            return light_enabled == 0
     except OSError:
         return True  # Default to dark
 

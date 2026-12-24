@@ -26,7 +26,7 @@ class ParamSpec:
     label: str
 
     @property
-    def value_type(self) -> type:
+    def value_type(self) -> type[int] | type[float]:
         """int/float the CLI values are parsed with (from the first value)."""
         return int if self.values and isinstance(self.values[0], int) else float
 

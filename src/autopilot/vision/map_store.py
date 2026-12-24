@@ -417,7 +417,8 @@ class MapStore:
     def load_global_map(self) -> np.ndarray:
         """Load or build the global mu map at minimap scale."""
         if self._g["mu"] is not None:
-            return self._g["mu"]
+            mu: np.ndarray = self._g["mu"]
+            return mu
 
         name = self._cur_name
         cache_mu = self.cache_path(name, "mu.npy")

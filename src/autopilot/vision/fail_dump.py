@@ -32,7 +32,7 @@ FAIL_REASONS = (
 
 
 def fail_payload(
-    diag: dict,
+    diag: dict[str, Any],
     mm: np.ndarray,
     mask: np.ndarray | None,
     *,
@@ -89,7 +89,7 @@ def fail_payload(
 
 
 def save_fail_frame(
-    diag: dict,
+    diag: dict[str, Any],
     mm: np.ndarray,
     bgr: np.ndarray | None,
     mask: np.ndarray | None,

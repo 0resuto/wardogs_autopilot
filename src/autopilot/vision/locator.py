@@ -343,12 +343,13 @@ class MapLocator(IndexSearchMixin):
                 if k in d:
                     diag[k] = d[k]
 
-        wy0, wx0 = orig  # type: ignore[misc]
+        assert win is not None and orig is not None
+        wy0, wx0 = orig
         diag["win_map"] = [
             wx0 * ms,
             wy0 * ms,
-            (wx0 + win.shape[1]) * ms,  # type: ignore[union-attr]
-            (wy0 + win.shape[0]) * ms,  # type: ignore[union-attr]
+            (wx0 + win.shape[1]) * ms,
+            (wy0 + win.shape[0]) * ms,
         ]
 
         wx, wy = self._mm_center_to_map(r, mm)
@@ -508,17 +509,20 @@ def global_pose(
     progress: Callable[[tuple[Any, ...]], None] | None = None,
     prev_s: float | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]] | dict[str, Any] | None:
-    return _active_engine().global_pose(
-        mm,
-        ui_mask,
-        prev_xy=prev_xy,
-        min_inl=min_inl,
-        prev_th=prev_th,
-        debug=debug,
-        budget=budget,
-        progress=progress,
-        prev_s=prev_s,
+    result: tuple[dict[str, Any] | None, dict[str, Any]] | dict[str, Any] | None = (
+        _active_engine().global_pose(
+            mm,
+            ui_mask,
+            prev_xy=prev_xy,
+            min_inl=min_inl,
+            prev_th=prev_th,
+            debug=debug,
+            budget=budget,
+            progress=progress,
+            prev_s=prev_s,
+        )
     )
+    return result
 
 
 def heading_deg(pose: dict[str, Any]) -> float:
