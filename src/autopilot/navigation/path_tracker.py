@@ -16,7 +16,7 @@ XTE_AIM_M = 12.0
 #: car will be if the current lateral rate continues. Kept short and with a
 #: slow rate filter: the 0.7 s horizon on the raw ~24 Hz rate amplified the
 #: position noise, the predicted xte flipped sign every few samples and the
-#: aim bearing swung +-40 deg at 0.2-0.4 s (2026-10-04 15:31 run, the weave).
+#: aim bearing swung +-40 deg at 0.2-0.4 s (a recorded run, the weave).
 XTE_TREND_S = 0.2
 #: Base centering gain applied from the centre (not only past the inner edge).
 XTE_GAIN = 0.4
@@ -99,8 +99,8 @@ class PathTracker:
         """Max plausible track speed for ghost-pose detection (px/s).
 
         Tightened from 2x+8 to 1.5x+10: a wrong re-acquisition teleports with
-        an implausible track speed (a 143 km/h spike in the 2026-10-03 23:37
-        run) that the old limit let through.
+        an implausible track speed (a 143 km/h spike in a recorded run) that
+        the old limit let through.
         """
         return max(self._mv * 1.5 + 10.0, 40.0)
 

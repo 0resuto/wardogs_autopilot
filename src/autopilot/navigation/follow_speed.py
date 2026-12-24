@@ -16,10 +16,10 @@ from .speed_profile import G
 #: Progressive rejoin: the heading error (deg) above which the speed target
 #: starts easing down while the car is back inside the corridor. Pure pursuit
 #: holds a 15-25 deg error through every bend, so a lower gate braked through
-#: normal cornering (23% of the ticks in the 2026-10-01 22:19 run).
+#: normal cornering (23% of the ticks in a recorded run).
 REJOIN_ALIGN_DEG = 20.0
 #: Inside-corridor rejoin cap debounce (s) and deviation factor: a single
-#: bearing spike (err 30-57 deg at xte 2-4 m on a straight, 2026-10-03 23:14
+#: bearing spike (err 30-57 deg at xte 2-4 m on a straight in a recorded
 #: run) used to drop the target to ~55 km/h and brake the truck; the cap now
 #: needs a sustained misalignment past 1.5x the inner corridor half-width.
 REJOIN_DEBOUNCE_S = 0.4
@@ -98,7 +98,7 @@ class FollowSpeedMixin(FollowDriverBase):
 
         A single-frame bearing spike (|err| > 20 deg with xte just past the
         inner edge) used to drop the target and brake the truck on straights
-        (2026-10-03 23:14 run). Inside the outer corridor the cap now needs a
+        (a recorded run). Inside the outer corridor the cap now needs a
         sustained misalignment past `REJOIN_XTE_FACTOR` x the inner edge;
         outside it stays immediate (a genuine excursion must slow now).
         """
@@ -133,7 +133,7 @@ class FollowSpeedMixin(FollowDriverBase):
             # Continuous from the outer edge: a marginal excursion (xte just
             # past the corridor) used to drop the target from cruise to 30 km/h
             # in a single step and demanded hard braking in the bend - with the
-            # wheel already held that spun the truck (2026-10-03 02:19 run:
+            # wheel already held that spun the truck (in a recorded run:
             # xte 6.4 m at 85 km/h -> SPACE + full lock -> 180 deg spin). The
             # cap now eases from the cruise speed at the edge to REJOIN_MIN
             # one corridor width deeper.

@@ -28,7 +28,7 @@ DEFAULT_EARLY_INL = 40
 BF_MAX_TRAIN_DESC = 200_000
 #: Slice of the frame budget kept for the global fallback. Without it a slow
 #: local knnMatch ate the whole budget and the absolute recovery never ran
-#: (2026-10-03 fail dumps: 78% budget_timeout with search_global=false).
+#: (recorded fail dumps: 78% budget_timeout with search_global=false).
 GLOBAL_BUDGET_FRAC = 0.4
 
 
@@ -136,7 +136,7 @@ class IndexSearchMixin:
         `prev_th` (the last accepted heading, only supplied while the truck is
         known to move) rejects a candidate whose rotation contradicts it: on a
         symmetric patch the matcher can lock the same place 180 degrees
-        rotated, and that wrong lock is persistent (2026-10-04 runs).
+        rotated, and that wrong lock is persistent (recorded runs).
         """
         start_t = t0 if t0 is not None else time.time()
         if feats is not None:

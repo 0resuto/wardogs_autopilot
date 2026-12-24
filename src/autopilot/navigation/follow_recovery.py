@@ -11,10 +11,10 @@ from .follow_base import FollowDriverBase
 
 #: A spun or backwards car (heading error beyond this) is recovering, not
 #: tracking: the corridor crawl stalls it, and the W/SPACE chatter at 1-3 km/h
-#: had it circling 40 m off route for 15 s (2026-10-01 23:18 run).
+#: had it circling 40 m off route for 15 s (a recorded run).
 SPIN_ERR_DEG = 100.0
 #: Stuck/escape watchdog: a truck crawling at a big off-route error cannot
-#: turn (a 2026-10-03 run ended stuck for 40 s at xte 27 m; a 23:53 run crept
+#: turn (a recorded run ended stuck for 40 s at xte 27 m; another crept
 #: 20 m sideways for 5 s - net displacement hid it, so progress is measured as
 #: closing on the active waypoint). No approach for STUCK_WINDOW_S -> a
 #: yaw-authority speed floor; still stuck after ESCAPE_REVERSE_AFTER_S -> a
@@ -54,10 +54,10 @@ class FollowRecoveryMixin(FollowDriverBase):
         reverse with the opposite lock (a stopped truck cannot turn). The
         progress is measured as the closing speed to the active waypoint, so a
         creeping or circling truck counts as stuck too (net displacement did
-        not: the 2026-10-03 23:53 run crept 20 m sideways for 5 s). The window
+        not: a recorded run crept 20 m sideways for 5 s). The window
         restarts whenever the active waypoint advances: `dist` then measures a
-        different target and the difference is meaningless (a 2026-10-04 00:15
-        run got a false stuck + reverse right after a waypoint switch).
+        different target and the difference is meaningless (a recorded run got
+        a false stuck + reverse right after a waypoint switch).
         """
         if self._stuck_t0 is None or idx != self._stuck_idx:
             self._stuck_t0 = now

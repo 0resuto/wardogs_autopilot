@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import random
 
-#: Impulse length from the reference manual drive
-#: (output/manual_dbg_20260928_222519.jsonl): 0.03 s + 0.011 s/deg, i.e.
-#: ~65 ms at 3 deg, ~125 ms at 10 deg, ~250 ms at 20 deg. The yaw model no
+#: Impulse length from the reference manual drive: 0.03 s + 0.011 s/deg,
+#: i.e. ~65 ms at 3 deg, ~125 ms at 10 deg, ~250 ms at 20 deg. The yaw model no
 #: longer sets the pulse length: a full-lock rotation needs err / yaw_rate
 #: seconds, which saturated every pulse at t_max, while the human re-taps
 #: short pulses and lets the next sample close the rest.
@@ -20,7 +19,7 @@ IMP_PER_DEG_S = 0.011
 MICRO_TICK_S = 0.04
 #: Braking transfers weight to the front axle and sharpens the yaw response in
 #: the game: at 60-90 km/h the measured yaw rate is p50/p90 = 0.2/7.4 deg/s
-#: coasting vs 1.9/28.1 deg/s on SPACE (2026-10-01 23:06 run). While braking
+#: coasting vs 1.9/28.1 deg/s on SPACE (recorded run). While braking
 #: the yaw clamp is raised by this factor and the impulse shortened, so the
 #: release anticipation still matches the real rotation.
 BRAKE_YAW_GAIN = 1.8
@@ -37,21 +36,21 @@ URGENCY_SETTLE_CUT = 0.4
 RECOVERY_HOLD_SCALE = 2.0
 #: Above this speed an impulse never upgrades to a continuous hold: the
 #: reference manual drive taps the wheel at speed (p50 0.13 s, p90 0.25 s at
-#: 60+ km/h; its single 1.1 s press was a low-speed manoeuvre), while the
-#: 2026-10-04 14:58 run held a full lock for ~1 s and yawed 25-50 deg per
+#: 60+ km/h; its single 1.1 s press was a low-speed manoeuvre), while a
+#: recorded run held a full lock for ~1 s and yawed 25-50 deg per
 #: correction - the weave that ended in the reported skid. Below the threshold
 #: the hold stays: it is the low-speed yaw-authority fight the crawl needs.
 HOLD_MAX_MPS = 10.0
 #: Road turn ahead (deg, `PathTracker.calc_road_turn`) from which the wheel may
 #: be held at any speed: through a bend the truck needs a sustained steer to
-#: reach the grip-limited yaw the route asks for. The 2026-10-04 15:54 run
+#: reach the grip-limited yaw the route asks for. A recorded run
 #: tapped through a 16 deg bend (~30% duty -> ~3 deg/s vs the route's 7-10),
 #: the heading fell 10 deg behind and the truck cut the curve to xte 16 m.
 #: A hold is only allowed here for an actual bend, not for a centering error.
 CURVE_HOLD_DEG = 8.0
 #: Rotation AGAINST the commanded direction by more than this (deg) sustained
 #: for `WRONG_WAY_S` seconds means the truck is sliding/spinning on the locked
-#: wheel (2026-10-03 02:19 run: half a minute of pinned lock while the heading
+#: wheel (a recorded run: half a minute of pinned lock while the heading
 #: swung 180 deg the other way). The wheel is released instead of pinned.
 WRONG_WAY_DEG = 8.0
 WRONG_WAY_S = 0.3
@@ -71,8 +70,7 @@ class SteeringController:
         dead_off: float = 2.0,
         settle_t: float = 0.80,
         micro_settle_t: float = 0.30,
-        # Impulse calibration from the reference manual drive
-        # (output/manual_dbg_20260928_222519.jsonl, 2026-09-28): at 79 km/h
+        # Impulse calibration from the reference manual drive: at 79 km/h
         # (Ural, ~10 deg/s grip-limited yaw) the human taps the wheel for
         # ~65 ms at 3 deg of error, ~125 ms at 10 deg and ~250 ms at 20 deg,
         # re-tapping every ~0.4 s, and never holds a full-lock correction for

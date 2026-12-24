@@ -40,7 +40,7 @@ def _ang_diff(a: float, b: float) -> float:
 
 #: A pose gap (s) after which the next candidate must pass the vote gate even
 #: when it looks strong: right after a void the matcher can re-acquire a
-#: coherent but wrong place (2026-10-03 runs), and the strong-inlier bypass
+#: coherent but wrong place (recorded runs), and the strong-inlier bypass
 #: would publish it immediately.
 REACQUIRE_GAP_S = 0.4
 #: Heading agreement the vote frames must show: a position-only vote passes a
@@ -50,7 +50,7 @@ VOTE_HEADING_TOL_DEG = 10.0
 #: of travel is a wrong lock (the 180-degree flip at the same place), not a
 #: spin. This is the physical check the vote cannot make: a persistent flipped
 #: track passes a 3-frame vote, the hybrid ECC keeps it alive and `prev_th`
-#: feeds it back (2026-10-04 02:52 run: flip at 80 km/h, then 90 s of recovery
+#: feeds it back (a recorded run: flip at 80 km/h, then 90 s of recovery
 #: loops). The course comes from the accepted positions and is latched while
 #: the truck is known to move, so the guard survives the blind spell that a
 #: rejection itself causes.

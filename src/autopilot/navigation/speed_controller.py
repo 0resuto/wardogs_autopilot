@@ -20,7 +20,7 @@ logger = get_logger("speed_controller")
 #: Heading error (deg) above which the corner rule may cut the gas while the
 #: wheel is held. The human reference drive keeps W ~95% of the time; cutting
 #: it for normal corner tracking (10-20 deg) made the truck sluggish on exits
-#: (wheel held, gas cut: 3-8% of ticks, 2026-10-03 runs).
+#: (wheel held, gas cut: 3-8% of ticks in recorded runs).
 GAS_CUT_ERR_DEG = 25.0
 
 
@@ -259,7 +259,7 @@ class SpeedController:
             # Cut gas in sharp corners while holding the wheel inside the
             # corridor. Below the steady-corner floor the cut dead-locks the
             # truck: no speed -> no yaw -> the wheel stays held and the error
-            # never closes (the low-speed crawl in the 2026-10-01 runs). The
+            # never closes (the low-speed crawl in recorded runs). The
             # cut also needs a real misalignment (`err`): normal corner
             # tracking keeps the throttle like the human reference.
             slow_floor = self.from_kmh(self.corner_min_kmh) if self.corner_min_kmh > 0.0 else 0.0

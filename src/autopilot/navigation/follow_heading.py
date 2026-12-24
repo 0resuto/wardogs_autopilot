@@ -26,7 +26,7 @@ MH_MAX_AGE_S = 0.35
 #: the recent window exceeds the physically available rate is a wrong
 #: re-acquisition, not a manoeuvre: after a tracking gap the matcher can lock
 #: the same place with the wrong orientation and publish a coherent-looking
-#: but rotated track (2026-10-03 02:29 run: 39-50 deg/s -> phantom xte 30 m).
+#: but rotated track (a recorded run: 39-50 deg/s -> phantom xte 30 m).
 MAX_POSE_YAW_DEG_S = 38.0
 #: Lateral budgets (m/s^2) used to raise the allowed heading rate at low speed:
 #: the same yaw is physically possible at 20 km/h that is impossible at 80
@@ -113,8 +113,8 @@ class FollowHeadingMixin(FollowDriverBase):
         # Compare with the NEWEST sample at least one pose interval old: the
         # immediately previous heading, not the whole history. Scanning every
         # entry kept rejecting a persistent change for as long as the old
-        # samples stayed in the deque (a 3.6 s driver lockout in the
-        # 2026-10-03 22:44 run), and the old `dt > 0.8: break` skipped the
+        # samples stayed in the deque (a 3.6 s driver lockout in a recorded
+        # run), and the old `dt > 0.8: break` skipped the
         # check entirely after long gaps.
         for t_old, th_old in reversed(self._th_hist):
             dt = ts - t_old
@@ -130,8 +130,8 @@ class FollowHeadingMixin(FollowDriverBase):
         it from a wrong lock), so after two rejections the pose is accepted and
         the driver's own spin handling takes over instead of going blind for
         seconds. That reasoning only holds at LOW speed: at 80 km/h a
-        180-degree flip is physically impossible, i.e. a wrong lock — the
-        2026-10-04 02:52 run drove off route because the lockout accepted a
+        180-degree flip is physically impossible, i.e. a wrong lock —
+        a recorded run drove off route because the lockout accepted a
         flipped pose at speed. Above LOCKOUT_MAX_KMH the lockout is disabled
         and the driver stays blind (keys released, coast) until the locator
         agrees with the track again.
