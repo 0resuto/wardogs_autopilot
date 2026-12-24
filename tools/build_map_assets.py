@@ -18,9 +18,9 @@ Without --rebuild the catalog is refreshed from the artifacts already on disk
 (that is what a release needs). --rebuild first regenerates mu/previews/SIFT
 index from the source PNG via MapStore.rebuild_map_cache (maintainer flow).
 --add registers a new custom map from data/maps/<name>_map.png (square map
-image, 16384 or 32768 px recommended), then rebuilds its caches and refreshes
-its artifacts; --m-per-px (default 16320 / width) and --display-name only
-apply together with --add.
+image: a power of two from 1024 to 32768 px, e.g. 16384 or 32768), then rebuilds
+its caches and refreshes its artifacts; --m-per-px (default 16320 / width) and
+--display-name only apply together with --add.
 """
 
 from __future__ import annotations
@@ -44,6 +44,9 @@ PREVIEW_TOP_MAX = 16384
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 GAME_MAP_SPAN_M = 16320.0
 MINI_SCALE = 2.6544
+#: Supported custom map sizes: the preview ladder only exists at powers of two.
+MIN_MAP_SIZE = 1024
+MAX_MAP_SIZE = 32768
 
 
 def artifact_suffixes(entry: dict[str, Any]) -> tuple[str, ...]:
@@ -141,8 +144,9 @@ def add_map_entry(
 ) -> dict[str, Any]:
     """Register custom map `name` in `catalog` from <data_maps>/<name>_map.png.
 
-    Raises ValueError for an invalid name, a missing/invalid/non-square PNG, a
-    non-positive --m-per-px, or a map name that is already in the catalog.
+    Raises ValueError for an invalid name, a missing/invalid/non-square PNG, an
+    unsupported size (not a power of two in 1024..32768), a non-positive
+    --m-per-px, or a map name that is already in the catalog.
     """
     validate_map_name(name)
     maps = catalog.setdefault("maps", {})
@@ -156,6 +160,11 @@ def add_map_entry(
     width, height = read_png_size(path)
     if width != height:
         raise ValueError(f"map image must be square, got {width}x{height}: {path}")
+    if width & (width - 1) or not MIN_MAP_SIZE <= width <= MAX_MAP_SIZE:
+        raise ValueError(
+            f"map image must be a power of two between {MIN_MAP_SIZE} and {MAX_MAP_SIZE} px "
+            f"(e.g. 16384 or 32768), got {width}x{height}: {path}"
+        )
     scale = compute_m_per_px(width, m_per_px)
     label = name.replace("_", " ").title() if display_name is None else display_name.strip()
     if not label:

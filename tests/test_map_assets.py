@@ -316,9 +316,16 @@ class TestCustomMapHelpers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _write_png_header(os.path.join(tmp, "wide_map.png"), 16384, 8192)
             _write_png_header(os.path.join(tmp, "square_map.png"), 16384, 16384)
+            _write_png_header(os.path.join(tmp, "small_map.png"), 512, 512)
+            _write_png_header(os.path.join(tmp, "odd_map.png"), 3000, 3000)
+            _write_png_header(os.path.join(tmp, "huge_map.png"), 65536, 65536)
             catalog: dict[str, Any] = {"maps": {}}
             with self.assertRaises(ValueError):
                 tool.add_map_entry(catalog, "wide", tmp)
+            for bad_size in ("small", "odd", "huge"):
+                with self.assertRaises(ValueError) as ctx:
+                    tool.add_map_entry(catalog, bad_size, tmp)
+                self.assertIn("power of two", str(ctx.exception))
             with self.assertRaises(ValueError):
                 tool.add_map_entry(catalog, "bad/name", tmp)
             with self.assertRaises(ValueError):
@@ -468,6 +475,7 @@ class TestCustomMapCLI(unittest.TestCase):
             _write_png_header(os.path.join(tmp, "zestafona_map.png"), 16384, 16384)
             _write_png_header(os.path.join(tmp, "wide_map.png"), 16384, 8192)
             _write_png_header(os.path.join(tmp, "zero_map.png"), 0, 0)
+            _write_png_header(os.path.join(tmp, "odd_map.png"), 3000, 3000)
             _write_png_header(os.path.join(tmp, "fresh_map.png"), 16384, 16384)
             with open(catalog_path, "rb") as f:
                 before = f.read()
@@ -482,6 +490,7 @@ class TestCustomMapCLI(unittest.TestCase):
                 (["missing", "--add"], "not found"),
                 (["wide", "--add"], "square"),
                 (["zero", "--add"], "zero size"),
+                (["odd", "--add"], "power of two"),
                 (["sub/name", "--add"], "path separators"),
                 (["", "--add"], "empty"),
                 (["fresh", "--add", "--m-per-px", "0"], "positive"),

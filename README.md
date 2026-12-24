@@ -130,8 +130,9 @@ with `tools/download_map.py <map>` (maintainers can rebuild it with
 
 ### Custom maps
 
-Build a map from your own full-map PNG (square; e.g. 16384 or 32768 px; color
-or grayscale): save it as `data/maps/<name>_map.png` and run:
+Build a map from your own full-map PNG (square, a power of two from 1024 to
+32768 px, e.g. 16384 or 32768; color or grayscale): save it as
+`data/maps/<name>_map.png` and run:
 
 ```bash
 uv run python tools/build_map_assets.py <name> --add
