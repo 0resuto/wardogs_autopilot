@@ -17,7 +17,7 @@ import tempfile
 import time
 import unittest
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 from unittest.mock import patch
 
 import cv2
@@ -34,6 +34,7 @@ from autopilot.bench import (  # noqa: E402
     SHARED_PARAMS,
     BenchTracker,
     ConfigOverlay,
+    FrameRecord,
     RunResult,
     Scenario,
     ScenarioSpec,
@@ -399,7 +400,7 @@ class _ScriptedEngine:
         bench: BenchTracker,
         scenario: Scenario,
         truth: tuple[float, float, float] | None = None,
-    ) -> list:
+    ) -> list[FrameRecord]:
         return [
             bench.step(
                 k,
@@ -438,6 +439,7 @@ class TestBenchTracker(unittest.TestCase):
         with _ScriptedEngine([_pose(1000.0, 2000.0)]) as engine:
             rec = engine.step_all(bench, _tiny_scenario(), (1004.0, 2000.0, 0.0))[0]
 
+        assert rec.err_px is not None
         self.assertAlmostEqual(rec.err_px, 4.0)
         self.assertEqual(rec.err_px, rec.raw_err_px)
 
@@ -488,6 +490,7 @@ class TestBenchTracker(unittest.TestCase):
 
         self.assertTrue(recs[0].new_sample)
         self.assertEqual([r.hold for r in recs[1:]], [True, True, False])
+        assert recs[1].pose is not None
         self.assertEqual(recs[1].pose["map_x"], 1000.0)
         self.assertFalse(recs[3].new_sample)
         self.assertIsNone(recs[3].pose)
@@ -881,7 +884,7 @@ class TestBenchPackageApi(unittest.TestCase):
 
         self.assertTrue(replace(spec, frames=5).frames == 5)
         with self.assertRaises(dataclasses.FrozenInstanceError):
-            spec.frames = 5  # type: ignore[misc]
+            cast(Any, spec).frames = 5
 
 
 if __name__ == "__main__":

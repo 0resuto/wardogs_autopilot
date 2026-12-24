@@ -64,7 +64,8 @@ def _compose(atlas: DigitAtlas, text: str, scale: float, seed: int = 0) -> np.nd
         region = canvas[y : y + gh, x : x + gw]
         canvas[y : y + gh, x : x + gw] = np.maximum(region, glyph)
         x += gw + gap
-    return cv2.GaussianBlur(canvas, (3, 3), 0.5)
+    out: np.ndarray = cv2.GaussianBlur(canvas, (3, 3), 0.5)
+    return out
 
 
 class TestDigitRecognition(unittest.TestCase):

@@ -3,6 +3,7 @@
 import os
 import sys
 import unittest
+from typing import Any
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.join(ROOT, "src") not in sys.path:
@@ -17,7 +18,7 @@ from autopilot.navigation.calibration import (  # noqa: E402
 )
 
 
-def row(**kwargs) -> dict:
+def row(**kwargs) -> dict[str, Any]:
     base = dict(
         t=0.0,
         good=True,
@@ -79,8 +80,8 @@ class TestBrakeFit(unittest.TestCase):
 
 class TestYawGainFit(unittest.TestCase):
     @staticmethod
-    def _episodes(count: int) -> list[dict]:
-        rows: list[dict] = []
+    def _episodes(count: int) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
         t = 0.0
         for _ in range(count):
             for _i in range(11):

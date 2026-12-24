@@ -18,7 +18,7 @@ import time
 import unittest
 from ctypes import wintypes
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -323,7 +323,7 @@ class TestHotkeyManager(unittest.TestCase):
     def test_stop_posts_quit_and_clears_the_handle(self):
         manager = HotkeyManager(None)
         fake_thread = _FakePumpThread(alive=True, alive_after_join=False)
-        manager._thread = fake_thread  # type: ignore[assignment]
+        manager._thread = cast(threading.Thread, fake_thread)
         posted: list[tuple[int, int, int, int]] = []
         fake = self._fake_windll([], [], [])
         fake.user32.PostThreadMessageW = lambda tid, msg, wp, lp: posted.append((tid, msg, wp, lp))
@@ -338,7 +338,7 @@ class TestHotkeyManager(unittest.TestCase):
     def test_stop_keeps_the_handle_when_the_pump_will_not_die(self):
         manager = HotkeyManager(None)
         fake_thread = _FakePumpThread(alive=True, alive_after_join=True)
-        manager._thread = fake_thread  # type: ignore[assignment]
+        manager._thread = cast(threading.Thread, fake_thread)
         fake = self._fake_windll([], [], [])
         fake.user32.PostThreadMessageW = lambda *_args: 1
 
@@ -367,7 +367,7 @@ class TestHotkeyManager(unittest.TestCase):
                 return self.alive
 
         manager = HotkeyManager(None)
-        manager._thread = _FakePumpThread(alive=False)  # type: ignore[assignment]
+        manager._thread = cast(threading.Thread, _FakePumpThread(alive=False))
 
         with patch.object(hotkeys_mod.threading, "Thread", _StubThread):
             manager.start()
@@ -510,8 +510,9 @@ class TestAppOverrideKey(unittest.TestCase):
 
         stops: list[bool] = []
         app = App.__new__(App)
-        app.routes_tab = SimpleNamespace(  # type: ignore[assignment]
-            driver=object(), emergency_stop=lambda: stops.append(True)
+        app.routes_tab = cast(
+            Any,
+            SimpleNamespace(driver=object(), emergency_stop=lambda: stops.append(True)),
         )
 
         App._on_override_key(app, 0x57)

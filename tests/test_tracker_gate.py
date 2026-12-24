@@ -42,17 +42,18 @@ class TestNeedsVote(unittest.TestCase):
 
 class TestVoteDecide(unittest.TestCase):
     def test_cluster_needs_the_required_agreement(self):
-        buf: collections.deque = collections.deque(maxlen=5)
+        buf: collections.deque[tuple[float, float, float | None]] = collections.deque(maxlen=5)
 
         self.assertIsNone(_vote_decide(buf, 3, 300, (100.0, 100.0), 45.0, 10.0))
         self.assertIsNone(_vote_decide(buf, 3, 300, (101.0, 100.0), 46.0, 10.0))
         cluster = _vote_decide(buf, 3, 300, (100.5, 100.0), 44.0, 10.0)
 
         self.assertIsNotNone(cluster)
+        assert cluster is not None
         self.assertEqual(len(cluster), 3)
 
     def test_scattered_candidates_do_not_agree(self):
-        buf: collections.deque = collections.deque(maxlen=5)
+        buf: collections.deque[tuple[float, float, float | None]] = collections.deque(maxlen=5)
         _vote_decide(buf, 3, 300, (0.0, 0.0), 0.0, 10.0)
         _vote_decide(buf, 3, 300, (1000.0, 0.0), 0.0, 10.0)
 
@@ -63,7 +64,7 @@ class TestVoteDecide(unittest.TestCase):
 
         A position-only vote used to accept it after three frames.
         """
-        buf: collections.deque = collections.deque(maxlen=5)
+        buf: collections.deque[tuple[float, float, float | None]] = collections.deque(maxlen=5)
         _vote_decide(buf, 3, 300, (100.0, 100.0), 45.0, 10.0)
         _vote_decide(buf, 3, 300, (100.0, 100.0), 225.0, 10.0)
 

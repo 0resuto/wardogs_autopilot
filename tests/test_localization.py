@@ -97,7 +97,7 @@ class TestLocalization(unittest.TestCase):
             def __init__(self, dx: float, dy: float) -> None:
                 self._cfg = {"center_dx": dx, "center_dy": dy}
 
-            def loc_cfg(self) -> dict:
+            def loc_cfg(self) -> dict[str, float]:
                 return self._cfg
 
         engine = MapLocator.__new__(MapLocator)

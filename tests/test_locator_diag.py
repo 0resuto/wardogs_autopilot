@@ -8,6 +8,7 @@ import os
 import sys
 import time
 import unittest
+from typing import Any
 from unittest.mock import patch
 
 import cv2
@@ -157,7 +158,7 @@ class _MultiIndex:
 class _CfgStore:
     """MapStore stub exposing just the locator config block."""
 
-    def __init__(self, extra: dict) -> None:
+    def __init__(self, extra: dict[str, Any]) -> None:
         self._cfg = dict(extra)
 
     def loc_cfg(self):
@@ -355,7 +356,7 @@ class TestTileGatherCache(unittest.TestCase):
     def _index(self):
         from autopilot.vision.featureindex import FeatureIndex
 
-        class _Data(dict):
+        class _Data(dict[str, Any]):
             @property
             def files(self):
                 return list(self.keys())

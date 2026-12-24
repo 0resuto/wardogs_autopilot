@@ -2,9 +2,11 @@
 
 import tempfile
 import unittest
+from typing import Any, cast
 from unittest.mock import patch
 
 from autopilot.common.config import AppConfig
+from autopilot.navigation.follow import FollowDriver
 from autopilot.ui.presets import PresetManager
 from autopilot.ui.tabs.map_tab import MapTab
 from tests.code_quality_harness import QT_APP  # noqa: F401
@@ -40,7 +42,7 @@ class TestRouteEditor(unittest.TestCase):
     def test_route_controls_lock_while_driving(self):
         self.assertTrue(self.tab.p_sel.isEnabled())
 
-        self.tab.driver = object()  # type: ignore[assignment]
+        self.tab.driver = cast(FollowDriver, object())
         self.tab._set_follow_state(True)
 
         self.assertFalse(self.tab.p_sel.isEnabled())
@@ -120,7 +122,7 @@ class TestRouteEditor(unittest.TestCase):
 
     def test_route_new_saves_empty_points_and_enters_edit_mode(self):
         self.tab.route_pts = [[1.0, 1.0]]
-        saved: dict = {}
+        saved: dict[str, Any] = {}
 
         def save(name: str) -> bool:
             saved["name"] = name
@@ -241,7 +243,7 @@ class TestPresetStartup(unittest.TestCase):
             app_cfg=cfg,
         )
         tab.route_pts = [[0.0, 0.0], [10.0, 0.0]]
-        tab.driver = object()  # type: ignore[assignment]
+        tab.driver = cast(FollowDriver, object())
 
         tab.routes_invert(silent=True)
 

@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from typing import Any
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.join(ROOT, "src") not in sys.path:
@@ -36,7 +37,7 @@ class TestBuildMapAssets(unittest.TestCase):
             with open(os.path.join(tmp, "zestafona_gray.txt"), "w", encoding="utf-8") as f:
                 f.write("desat-1.000|ms=2.6544|123-456")
 
-            catalog: dict = {"maps": {"zestafona": {"files": {"zestafona_map.png": {}}}}}
+            catalog: dict[str, Any] = {"maps": {"zestafona": {"files": {"zestafona_map.png": {}}}}}
 
             count, total = tool.refresh_entry(catalog, "zestafona")
 
@@ -56,7 +57,7 @@ class TestBuildMapAssets(unittest.TestCase):
             tool.DATA_MAPS = tmp
             with open(os.path.join(tmp, "zestafona_gray.txt"), "w", encoding="utf-8") as f:
                 f.write("desat-1.000|ms=2.6544|123-456")
-            catalog: dict = {"maps": {"zestafona": {}}}
+            catalog: dict[str, Any] = {"maps": {"zestafona": {}}}
 
             with self.assertRaises(SystemExit):
                 tool.refresh_entry(catalog, "zestafona")

@@ -82,9 +82,10 @@ class TestArduinoKeyDriver(unittest.TestCase):
         # errors from the port's own close().
         second = _FakeSerial(fail_write=True)
         driver2 = self._driver(second)
-        second.close = MagicMock(side_effect=OSError("already closed"))  # type: ignore[method-assign]
-        driver2.close()
-        second.close.assert_called_once()
+        close_mock = MagicMock(side_effect=OSError("already closed"))
+        with patch.object(second, "close", close_mock):
+            driver2.close()
+        close_mock.assert_called_once()
 
     def test_set_state_composes_masks_drains_input_and_wraps_errors(self):
         serial_obj = _FakeSerial()

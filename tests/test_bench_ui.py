@@ -118,10 +118,12 @@ def _result(engine: str = "sift", scenario: str = "straight", **kw: Any) -> RunR
     return RunResult(**fields)
 
 
-def _fake_runner(engine, scenario, overrides, map_name, **kw) -> tuple[RunResult, list]:
+def _fake_runner(
+    engine, scenario, overrides, map_name, **kw
+) -> tuple[RunResult, list[FrameRecord]]:
     """One deterministic `RunResult` plus two fake per-frame records."""
     result = _result(engine, scenario.spec.name, config=dict(overrides or {}))
-    return result, [_FakeRecord(engine, i) for i in range(2)]
+    return result, cast(list[FrameRecord], [_FakeRecord(engine, i) for i in range(2)])
 
 
 def _slow_runner(engine, scenario, overrides, map_name, **kw):
@@ -758,7 +760,8 @@ def _cell_text(table: Any, row: int, col: int) -> str:
     """`QTableWidget.item()` returns None for an empty cell; fail loudly here."""
     item = table.item(row, col)
     assert item is not None, f"no item at ({row}, {col})"
-    return item.text()
+    text: str = item.text()
+    return text
 
 
 if __name__ == "__main__":

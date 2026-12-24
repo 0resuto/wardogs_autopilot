@@ -42,7 +42,7 @@ def _texture(h: int = 80, w: int = 96, seed: int = 3) -> np.ndarray:
     return img
 
 
-class _Data(dict):
+class _Data(dict[str, Any]):
     """npz-like mapping with a `.files` list for FeatureIndex."""
 
     @property

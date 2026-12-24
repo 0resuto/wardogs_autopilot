@@ -4,6 +4,7 @@ import os
 import sys
 import time
 import unittest
+from typing import Any
 from unittest.mock import patch
 
 import cv2
@@ -50,11 +51,11 @@ class _FakeIndex:
 
 
 class _FakeStore:
-    def __init__(self, cfg: dict | None = None, name: str = "test") -> None:
+    def __init__(self, cfg: dict[str, Any] | None = None, name: str = "test") -> None:
         self._cfg = dict(cfg or {})
         self._name = name
 
-    def loc_cfg(self) -> dict:
+    def loc_cfg(self) -> dict[str, Any]:
         return self._cfg
 
     def map_name(self) -> str:
@@ -65,8 +66,8 @@ class _FakeStore:
 
 
 class _FakeAnchor:
-    def __init__(self, pose: dict) -> None:
-        self.pose = dict(pose)
+    def __init__(self, pose: dict[str, Any]) -> None:
+        self.pose: dict[str, Any] | None = dict(pose)
         self.calls = 0
 
     def global_pose(self, _mm, _mask, **kwargs):
@@ -246,7 +247,7 @@ class TestHybridFlow(unittest.TestCase):
 
     def test_anchor_failure_clears_the_track(self):
         anchor = _FakeAnchor(dict(self.ANCHOR_POSE))
-        anchor.pose = None  # type: ignore[assignment]
+        anchor.pose = None
         h = HybridLocalizer(anchor=anchor, store=_FakeStore({"hybrid_reanchor_s": 10.0}))
         frame = _texture(seed=7)
         pose, diag = _hybrid_step(h, frame)
@@ -261,7 +262,7 @@ class TestHybridFlow(unittest.TestCase):
         h = HybridLocalizer(anchor=anchor, store=_FakeStore({"hybrid_reanchor_s": 10.0}))
         frame = _texture(seed=8)
         _hybrid_step(h, frame)
-        anchor.pose = None  # type: ignore[assignment]
+        anchor.pose = None
         h._anchor_t -= 20.0  # force the periodic anchor
 
         pose, diag = _hybrid_step(h, frame, prev=(1000.0, 2000.0))
@@ -277,7 +278,7 @@ class TestHybridFlow(unittest.TestCase):
         h = HybridLocalizer(anchor=anchor, store=_FakeStore({"hybrid_reanchor_s": 10.0}))
         frame = _texture(seed=9)
         _hybrid_step(h, frame)
-        anchor.pose = None  # type: ignore[assignment]
+        anchor.pose = None
 
         for miss in range(MAX_ANCHOR_MISSES):
             h._anchor_t -= 20.0

@@ -29,7 +29,7 @@ class _FakeLocator:
 
 class _FakeKeyboard:
     def __init__(self):
-        self.events: list[tuple[str, dict]] = []
+        self.events: list[tuple[str, dict[str, bool]]] = []
 
     def set_state(self, keys):
         self.events.append(("keys", {k: bool(v) for k, v in keys.items()}))
