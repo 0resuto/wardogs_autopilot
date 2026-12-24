@@ -2,7 +2,7 @@
 
 Usage:
     uv run python tools/reference_score.py [--run output/nav_dbg_*.jsonl]
-        [--reference output/manual_dbg_20260928_222519.jsonl] [--segment-m 500]
+        [--reference output/manual_dbg_<timestamp>.jsonl] [--segment-m 500]
 
 Gates (from the methodology review):
   1. segment time ratio vs the human: median <= 1.10, worst <= 1.25

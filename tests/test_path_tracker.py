@@ -337,7 +337,7 @@ class TestCorridorGainRamp(unittest.TestCase):
         """A 1 Hz lateral wobble must not swing the aim bearing.
 
         The 0.7 s trend horizon on the raw rate amplified the pose noise and
-        the aim swung +-40 deg every 0.2-0.4 s (2026-10-04 15:31 run): the
+        the aim swung +-40 deg every 0.2-0.4 s (a recorded run): the
         driver chased the swinging aim and the truck weaved.
         """
         route = [(0.0, 0.0), (1000.0, 0.0), (2000.0, 0.0)]
@@ -395,7 +395,7 @@ class TestGhostPoseLimit(unittest.TestCase):
         tracker = PathTracker([(0.0, 0.0), (1000.0, 0.0)], arrive_r=25.0)
         tracker._mv = 44.0  # ~79 km/h
 
-        # the 2026-10-03 23:37 wrong lock implied ~80 px/s at this speed
+        # a recorded wrong lock implied ~80 px/s at this speed
         self.assertLess(tracker.lost_limit(), 80.0)
 
     def test_slow_start_still_allows_a_plausible_move(self):
@@ -410,7 +410,7 @@ class TestMotionCourseFreshness(unittest.TestCase):
 
     A course frozen below the 10 px / 0.5 s update threshold used to look
     fresh forever; the driver then steered by it while the accurate map
-    heading was ignored (the low-speed oscillation in the 2026-10-01 runs).
+    heading was ignored (the low-speed oscillation in recorded runs).
     """
 
     def test_below_threshold_does_not_refresh_the_course_age(self):

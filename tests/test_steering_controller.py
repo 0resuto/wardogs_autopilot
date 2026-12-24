@@ -40,10 +40,9 @@ class TestSteeringImpulse(unittest.TestCase):
     def test_impulse_matches_the_reference_manual_drive(self):
         """Tap lengths follow the human reference at 79 km/h (Ural).
 
-        The reference manual drive (output/manual_dbg_20260928_222519.jsonl)
-        taps ~65 ms at 3 deg of error, ~125 ms at 10 deg and ~250 ms at
-        20 deg; the old 0.7 gain saturated every correction at the 0.5 s cap
-        and the duty was 2.4x the human's.
+        The reference manual drive taps ~65 ms at 3 deg of error, ~125 ms at
+        10 deg and ~250 ms at 20 deg; the old 0.7 gain saturated every
+        correction at the 0.5 s cap and the duty was 2.4x the human's.
         """
         ctrl = SteeringController()
         yaw = 10.2  # Ural grip-limited yaw rate at 79 km/h
@@ -333,8 +332,8 @@ class TestInputJitter(unittest.TestCase):
 class TestHoldIsSpeedGated(unittest.TestCase):
     """At speed the controller taps the wheel; a held full lock over-rotates.
 
-    The reference manual drive taps 0.13-0.25 s at 60+ km/h, while the
-    2026-10-04 14:58 run held ~1 s and yawed 25-50 deg per correction.
+    The reference manual drive taps 0.13-0.25 s at 60+ km/h, while a
+    recorded run held ~1 s and yawed 25-50 deg per correction.
     """
 
     @staticmethod

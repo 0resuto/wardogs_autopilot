@@ -527,7 +527,7 @@ class TestHeadingSource(unittest.TestCase):
 
     `mh` freezes below the 10 px / 0.5 s update threshold; continuing to steer
     by it ignored the accurate map heading and produced the low-speed
-    oscillation seen in the 2026-10-01 test runs.
+    oscillation seen in recorded test runs.
     """
 
     @staticmethod
@@ -610,8 +610,8 @@ class TestPoseQualityGates(unittest.TestCase):
         driver._speed_kmh = 80.0
         driver._last_speed_t = 100.7
 
-        # 31 deg in 0.79 s (~39 deg/s): the wrong-orientation lock of the
-        # 2026-10-03 02:29 run must be treated as a ghost pose
+        # 31 deg in 0.79 s (~39 deg/s): the wrong-orientation lock seen in
+        # a recorded run must be treated as a ghost pose
         self.assertFalse(driver._heading_rate_ok(100.79, 24.2, 100.79))
         # a hard but physical turn (30 deg/s) stays accepted
         self.assertTrue(driver._heading_rate_ok(100.6, 37.4, 100.6))
@@ -654,7 +654,7 @@ class TestPoseQualityGates(unittest.TestCase):
     def test_lockout_accepts_a_persistent_track_only_at_low_speed(self):
         """A real spin needs low speed: at 80 km/h a flip is a wrong lock.
 
-        The 2026-10-04 02:52 run drove off route because the lockout accepted
+        A recorded run drove off route because the lockout accepted
         a flipped pose at speed; the driver must stay blind instead.
         """
         fast = self._driver()
@@ -723,7 +723,7 @@ class TestStuckEscape(unittest.TestCase):
         self.assertIsNone(driver._stuck_since)
 
     def test_creeping_sideways_counts_as_stuck(self):
-        """Net displacement hid a sideways crawl (2026-10-03 23:53 run)."""
+        """Net displacement hid a sideways crawl (a recorded run)."""
         driver = self._driver()
         driver._tick_stuck(100.0, (0.0, 0.0), -70.0, 20.0, 50.0, 1)
 
@@ -735,7 +735,7 @@ class TestStuckEscape(unittest.TestCase):
     def test_waypoint_advance_restarts_the_window(self):
         """dist to a NEW waypoint must not be compared with the old one.
 
-        The 2026-10-04 00:15 run got a false stuck + reverse right after a
+        A recorded run got a false stuck + reverse right after a
         waypoint switch: dist jumped from 28 to 146 px and the difference
         looked like 59 m of "no progress" against the previous target.
         """
@@ -801,7 +801,7 @@ class TestProgressiveRejoin(unittest.TestCase):
 
         Pure pursuit holds 15-25 deg of error through every bend; capping the
         speed for it braked through normal cornering (the "brakes for no
-        reason" report from the 2026-10-01 22:19 run).
+        reason" report from a recorded run).
         """
         driver = self._driver()  # xte_m = 0.5 (dead band)
 
@@ -873,7 +873,7 @@ class TestProgressiveRejoin(unittest.TestCase):
 
         The old step (cruise -> 30 km/h one metre past the edge) dropped the
         target from 79 to 29 at 85 km/h; with the wheel held that braked the
-        truck into a spin (2026-10-03 02:19 run).
+        truck into a spin (a recorded run).
         """
         driver = self._driver(xte_m=1.0, xte_outer_m=5.0)
 
