@@ -117,7 +117,8 @@ artifacts only (`<map>_feat.npz`, `<map>_mu.npy`, the top
 derived locally on first open. `download_map.py` checks the archive sha256,
 extracts the artifacts and verifies every file against its own sha256 from
 `data/maps/catalog.json`. The original map PNG is not distributed. Rebuilding
-the caches from the source PNG is a maintainer flow:
+the caches from the source PNG works for maintainers and for your own map
+image (see Custom maps):
 
 ```bash
 uv run python tools/build_map_assets.py --all --rebuild --export dist-assets
@@ -126,6 +127,23 @@ uv run python tools/build_map_assets.py --all --rebuild --export dist-assets
 If the feature index is missing, the locator reports `no_index`; download it
 with `tools/download_map.py <map>` (maintainers can rebuild it with
 `uv run python -m autopilot.vision.featureindex --build zestafona`).
+
+### Custom maps
+
+Build a map from your own full-map PNG (square; e.g. 16384 or 32768 px; color
+or grayscale): save it as `data/maps/<name>_map.png` and run:
+
+```bash
+uv run python tools/build_map_assets.py <name> --add
+```
+
+`--add` implies `--rebuild`: it builds `<name>_mu.npy`, previews,
+`<name>_gray.txt` and the SIFT index, and registers `display_name`, `size`,
+`m_per_px` (16320 m / width; override with `--m-per-px`, label with
+`--display-name`) in `data/maps/catalog.json`, so the map appears in the studio
+map list and presets. Keep your PNG, its generated artifacts and the local
+`catalog.json` change out of commits — distributed archives hold derived
+artifacts only. `--export dist-assets` writes a shareable derived `<name>.zip`.
 
 ### Arduino firmware
 
@@ -193,7 +211,7 @@ The firmware has a 200 ms watchdog.
 | Tool | Purpose |
 | --- | --- |
 | `tools/download_map.py` | CLI for the map asset archives (the studio has a Download button too; `--verify` checks sha256) |
-| `tools/build_map_assets.py` | refresh `catalog.json` from the artifacts; `--rebuild` regenerates caches from the source PNG (maintainer) |
+| `tools/build_map_assets.py` | refresh `catalog.json` from the artifacts; `--rebuild` regenerates caches from the source PNG (maintainer); `--add` registers a custom map from your own `<map>_map.png` |
 | `python -m autopilot.vision.featureindex` | build the SIFT index (`--build <map>`) |
 | `tools/selfcheck_features.py` | offline localization regression |
 | `tools/selfcheck_hybrid.py` | hybrid-engine regression: SIFT anchor + ECC tracking on a synthetic path |
